@@ -17,6 +17,10 @@ defmodule BlogApp do
     end
   end
 
+  def token_path() do
+    config_dir() <> "/token"
+  end
+
   @app Mix.Project.config()[:app]
   def start(:normal, []) do
     File.mkdir_p!(config_dir())
