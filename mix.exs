@@ -20,7 +20,7 @@ defmodule BlogApp.MixProject do
   # Type `mix help compile.app` for more information.
   def application do
     [
-      mod: {BlogApp.Application, []},
+      mod: {BlogApp, []},
       extra_applications: [:logger, :runtime_tools]
     ]
   end
@@ -40,6 +40,9 @@ defmodule BlogApp.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:desktop, "~> 1.5"},
+      {:wx, "~> 1.1", hex: :bridge, targets: [:android, :ios]},
+      {:plug_crypto, github: "thehaigo/plug_crypto", override: true},
       {:phoenix, "~> 1.8.1"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
@@ -65,7 +68,8 @@ defmodule BlogApp.MixProject do
       {:gettext, "~> 0.26"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:desktop_setup, github: "thehaigo/desktop_setup", only: :dev}
     ]
   end
 
