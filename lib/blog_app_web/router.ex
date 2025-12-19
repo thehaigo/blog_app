@@ -66,9 +66,9 @@ defmodule BlogAppWeb.Router do
       on_mount: [{BlogAppWeb.UserAuth, :mount_current_scope}] do
       live "/users/register", UserLive.Registration, :new
       live "/users/log-in", UserLive.Login, :new
-      live "/users/log-in/:token", UserLive.Confirmation, :new
     end
 
+    post "/users/guest", UserSessionController, :guest
     post "/users/log-in", UserSessionController, :create
     delete "/users/log-out", UserSessionController, :delete
   end
