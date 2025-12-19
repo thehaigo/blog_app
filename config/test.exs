@@ -1,8 +1,5 @@
 import Config
 
-# Only in tests, remove the complexity from the password hashing algorithm
-config :bcrypt_elixir, :log_rounds, 1
-
 # Configure your database
 #
 # The MIX_TEST_PARTITION environment variable can be used
@@ -12,7 +9,7 @@ config :blog_app, BlogApp.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
-  database: "blog_app_test#{System.get_env("MIX_TEST_PARTITION")}",
+  database: "blog_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
