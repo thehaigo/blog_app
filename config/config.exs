@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :blog_app, :scopes,
+  user: [
+    default: true,
+    module: BlogApp.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :id,
+    schema_table: :users,
+    test_data_fixture: BlogApp.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :blog_app,
   ecto_repos: [BlogApp.Repo],
   generators: [timestamp_type: :utc_datetime]
