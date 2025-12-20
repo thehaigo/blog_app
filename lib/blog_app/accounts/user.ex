@@ -26,6 +26,11 @@ defmodule BlogApp.Accounts.User do
       uniqueness of the email, useful when displaying live validations.
       Defaults to `true`.
   """
+  def guest_changeset(user, attrs) do
+    user
+    |> cast(attrs, [])
+  end
+
   def email_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email])
