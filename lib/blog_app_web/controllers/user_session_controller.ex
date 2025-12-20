@@ -5,7 +5,7 @@ defmodule BlogAppWeb.UserSessionController do
   alias BlogAppWeb.UserAuth
 
   def guest(conn, %{}) do
-    case Accounts.register_user(%{id: Ecto.ULID.generate(), email: "guest"}) do
+    case Accounts.register_user(%{id: Ecto.ULID.generate()}) do
       {:ok, user} ->
         conn
         |> put_session(:user_return_to, ~p"/users/settings")
