@@ -68,7 +68,19 @@ defmodule BlogApp.Accounts do
   @doc """
   Generates a session token.
   """
-  def generate_user_session_token(user) do
+  def generate_user_session_token(_) do
+    {:ok, resp} =
+      Req.post(Api.client(), url: "/refresh_token")
+
+    case resp.status do
+      200 ->
+        File.write!(BlogApp.token_path(), resp.body["token"])
+
+        resp.body["token"]
+
+      _ ->
+        nil
+    end
   end
 
   @doc """
@@ -100,5 +112,15 @@ defmodule BlogApp.Accounts do
   Deletes the signed token with the given context.
   """
   def delete_user_session_token(token) do
+    {:ok, resp} = Req.post(Api.client(), url: "/logout", json: %{token: token})
+
+    case resp.status do
+      200 ->
+        File.rm(BlogApp.token_path())
+        :ok
+
+      _ ->
+        :error
+    end
   end
 end
