@@ -7,16 +7,6 @@ defmodule BlogAppWeb.UserAuth do
   alias BlogApp.Accounts
   alias BlogApp.Accounts.Scope
 
-  # Make the remember me cookie valid for 14 days. This should match
-  # the session validity setting in UserToken.
-  @max_cookie_age_in_days 14
-  @remember_me_cookie "_blog_app_web_user_remember_me"
-  @remember_me_options [
-    sign: true,
-    max_age: @max_cookie_age_in_days * 24 * 60 * 60,
-    same_site: "Lax"
-  ]
-
   # How old the session token should be before a new one is issued. When a request is made
   # with a session token older than this value, then a new session token will be created
   # and the session and remember-me cookies (if set) will be updated with the new token.
@@ -47,7 +37,7 @@ defmodule BlogAppWeb.UserAuth do
   """
   def log_out_user(conn) do
     user_token = get_session(conn, :user_token)
-    user_token && Accounts.delete_user_session_token(user_token)
+    user_token && Accounts.delete_user_session_token(Base.url_encode64(user_token))
 
     if live_socket_id = get_session(conn, :live_socket_id) do
       BlogAppWeb.Endpoint.broadcast(live_socket_id, "disconnect", %{})
@@ -55,7 +45,6 @@ defmodule BlogAppWeb.UserAuth do
 
     conn
     |> renew_session(nil)
-    |> delete_resp_cookie(@remember_me_cookie)
     |> redirect(to: ~p"/")
   end
 
@@ -79,13 +68,23 @@ defmodule BlogAppWeb.UserAuth do
     if token = get_session(conn, :user_token) do
       {token, conn}
     else
-      conn = fetch_cookies(conn, signed: [@remember_me_cookie])
+      case read_token() do
+        nil ->
+          nil
 
-      if token = conn.cookies[@remember_me_cookie] do
-        {token, conn |> put_token_in_session(token) |> put_session(:user_remember_me, true)}
-      else
-        nil
+        token ->
+          {token, put_token_in_session(conn, token)}
       end
+    end
+  end
+
+  defp read_token() do
+    case File.read(BlogApp.token_path()) do
+      {:ok, token} ->
+        Base.url_decode64!(token)
+
+      {:error, _} ->
+        nil
     end
   end
 
@@ -108,14 +107,12 @@ defmodule BlogAppWeb.UserAuth do
   # When the session is created, rather than extended, the renew_session
   # function will clear the session to avoid fixation attacks. See the
   # renew_session function to customize this behaviour.
-  defp create_or_extend_session(conn, user, params) do
+  defp create_or_extend_session(conn, user, _params) do
     token = Accounts.generate_user_session_token(user)
-    remember_me = get_session(conn, :user_remember_me)
 
     conn
     |> renew_session(user)
     |> put_token_in_session(token)
-    |> maybe_write_remember_me_cookie(token, params, remember_me)
   end
 
   # Do not renew session if the user is already logged in
@@ -146,20 +143,6 @@ defmodule BlogAppWeb.UserAuth do
     conn
     |> configure_session(renew: true)
     |> clear_session()
-  end
-
-  defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}, _),
-    do: write_remember_me_cookie(conn, token)
-
-  defp maybe_write_remember_me_cookie(conn, token, _params, true),
-    do: write_remember_me_cookie(conn, token)
-
-  defp maybe_write_remember_me_cookie(conn, _token, _params, _), do: conn
-
-  defp write_remember_me_cookie(conn, token) do
-    conn
-    |> put_session(:user_remember_me, true)
-    |> put_resp_cookie(@remember_me_cookie, token, @remember_me_options)
   end
 
   defp put_token_in_session(conn, token) do
@@ -259,7 +242,7 @@ defmodule BlogAppWeb.UserAuth do
   @doc "Returns the path to redirect to after log in."
   # the user was already logged in, redirect to settings
   def signed_in_path(%Plug.Conn{assigns: %{current_scope: %Scope{user: %Accounts.User{}}}}) do
-    ~p"/users/settings"
+    ~p"/welcome"
   end
 
   def signed_in_path(_), do: ~p"/"
