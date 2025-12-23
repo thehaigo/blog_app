@@ -2,12 +2,9 @@ defmodule BlogApp.Posts do
   @moduledoc """
   The Posts context.
   """
-
-  import Ecto.Query, warn: false
-  alias BlogApp.Repo
-
   alias BlogApp.Posts.Post
   alias BlogApp.Accounts.Scope
+  alias BlogApp.Api
 
   @doc """
   Subscribes to scoped notifications about any post changes.
@@ -41,7 +38,15 @@ defmodule BlogApp.Posts do
 
   """
   def list_posts(%Scope{} = scope) do
-    Repo.all_by(Post, user_id: scope.user.id)
+    {:ok, resp} = Req.get(Api.client(), url: "/posts")
+
+    case resp.status do
+      200 ->
+        Enum.map(resp.body["data"], &convert_post(&1, scope))
+
+      _ ->
+        []
+    end
   end
 
   @doc """
@@ -59,7 +64,15 @@ defmodule BlogApp.Posts do
 
   """
   def get_post!(%Scope{} = scope, id) do
-    Repo.get_by!(Post, id: id, user_id: scope.user.id)
+    {:ok, resp} = Req.get(Api.client(), url: "/posts/#{id}")
+
+    case resp.status do
+      200 ->
+        convert_post(resp.body["data"], scope)
+
+      _ ->
+        raise Ecto.NoResultsError
+    end
   end
 
   @doc """
@@ -75,12 +88,22 @@ defmodule BlogApp.Posts do
 
   """
   def create_post(%Scope{} = scope, attrs) do
-    with {:ok, post = %Post{}} <-
-           %Post{}
-           |> Post.changeset(attrs, scope)
-           |> Repo.insert() do
-      broadcast_post(scope, {:created, post})
-      {:ok, post}
+    {:ok, resp} = Req.post(Api.client(), url: "/posts", json: %{post: attrs})
+
+    case resp.status do
+      201 ->
+        post = convert_post(resp.body["data"], scope)
+        broadcast_post(scope, {:created, post})
+        {:ok, post}
+
+      422 ->
+        %Post{}
+        |> Post.changeset(attrs, scope)
+        |> Api.assign_error(resp)
+        |> then(&{:error, &1})
+
+      _ ->
+        {:error, Post.changeset(%Post{}, attrs, scope)}
     end
   end
 
@@ -99,12 +122,26 @@ defmodule BlogApp.Posts do
   def update_post(%Scope{} = scope, %Post{} = post, attrs) do
     true = post.user_id == scope.user.id
 
-    with {:ok, post = %Post{}} <-
-           post
-           |> Post.changeset(attrs, scope)
-           |> Repo.update() do
-      broadcast_post(scope, {:updated, post})
-      {:ok, post}
+    {:ok, resp} =
+      Req.patch(Api.client(),
+        url: "/posts/#{post.id}",
+        json: %{post: Map.put(attrs, "id", post.id)}
+      )
+
+    case resp.status do
+      200 ->
+        post = convert_post(resp.body["data"], scope)
+        broadcast_post(scope, {:updated, post})
+        {:ok, post}
+
+      422 ->
+        %Post{}
+        |> Post.changeset(attrs, scope)
+        |> Api.assign_error(resp)
+        |> then(&{:error, &1})
+
+      _ ->
+        {:error, Post.changeset(%Post{}, attrs, scope)}
     end
   end
 
@@ -123,10 +160,16 @@ defmodule BlogApp.Posts do
   def delete_post(%Scope{} = scope, %Post{} = post) do
     true = post.user_id == scope.user.id
 
-    with {:ok, post = %Post{}} <-
-           Repo.delete(post) do
-      broadcast_post(scope, {:deleted, post})
-      {:ok, post}
+    {:ok, resp} =
+      Req.delete(Api.client(), url: "/posts/#{post.id}")
+
+    case resp.status do
+      204 ->
+        broadcast_post(scope, {:deleted, post})
+        {:ok, post}
+
+      _ ->
+        {:error, :not_found}
     end
   end
 
@@ -143,5 +186,10 @@ defmodule BlogApp.Posts do
     true = post.user_id == scope.user.id
 
     Post.changeset(post, attrs, scope)
+  end
+
+  def convert_post(params, scope) do
+    Post.changeset(%Post{id: params["id"]}, params, scope)
+    |> Ecto.Changeset.apply_changes()
   end
 end
