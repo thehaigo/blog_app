@@ -8,7 +8,7 @@ defmodule BlogAppWeb.PageController do
   end
 
   def redirect_to(conn, %Accounts.Scope{}) do
-    redirect(conn, to: ~p"/welcome")
+    redirect(conn, to: ~p"/posts")
   end
 
   def redirect_to(conn, nil) do

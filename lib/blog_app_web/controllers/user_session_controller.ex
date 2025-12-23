@@ -8,7 +8,7 @@ defmodule BlogAppWeb.UserSessionController do
     case Accounts.register_user(%{id: Ecto.ULID.generate()}) do
       {:ok, user} ->
         conn
-        |> put_session(:user_return_to, ~p"/welcome")
+        |> put_session(:user_return_to, ~p"/")
         |> UserAuth.log_in_user(user)
 
       {:error, _} ->
