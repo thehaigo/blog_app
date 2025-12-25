@@ -29,12 +29,26 @@ defmodule BlogAppWeb.PostLive.Index do
           <.link navigate={~p"/posts/#{post}/edit"}>Edit</.link>
         </:action>
         <:action :let={{id, post}}>
-          <.link
-            phx-click={JS.push("delete", value: %{id: post.id}) |> hide("##{id}")}
-            data-confirm="Are you sure?"
-          >
-            Delete
-          </.link>
+          <button onclick={"modal_#{post.id}.showModal()"}>Delete</button>
+          <dialog id={"modal_#{post.id}"} class="modal">
+            <div class="modal-box">
+              <h3 class="text-lg font-bold">Are you sure?</h3>
+              <div class="modal-action">
+                <form method="dialog">
+                  <.button
+                    onclick={"modal_#{post.id}.close()"}
+                    phx-click={JS.push("delete", value: %{id: post.id})}
+                  >
+                    Delete
+                  </.button>
+                  <button class="btn">Cancel</button>
+                </form>
+              </div>
+            </div>
+            <form method="dialog" class="modal-backdrop">
+              <button>close</button>
+            </form>
+          </dialog>
         </:action>
       </.table>
     </Layouts.app>
