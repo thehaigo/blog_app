@@ -39,6 +39,9 @@ defmodule BlogAppWeb.Layouts do
   slot :back, doc: "add back navigation within .link component"
   slot :actions, doc: "add action navigation such as add, edit and etc... within .link component"
 
+  # bottom
+  attr :name, :atom, default: :home
+
   def app(assigns) do
     ~H"""
     <header class="navbar bg-primary text-white shadow-sm">
@@ -66,7 +69,7 @@ defmodule BlogAppWeb.Layouts do
         {render_slot(@inner_block)}
       </div>
     </main>
-
+    <.bottom_tab name={@name} />
     <.flash_group flash={@flash} />
     """
   end
@@ -149,5 +152,29 @@ defmodule BlogAppWeb.Layouts do
       </button>
     </div>
     """
+  end
+
+  attr :name, :atom
+
+  def bottom_tab(assigns) do
+    ~H"""
+    <div class="dock dock-lg">
+      <%= for {name, title, link, icon} <- links() do %>
+        <.link navigate={link} class={if name == @name, do: "dock-active", else: ""}>
+          <.icon name={icon} class="w-6 h-6" />
+          <span class="text-xs mt-1">
+            {title}
+          </span>
+        </.link>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp links() do
+    [
+      {:home, "ホーム", "/posts", "hero-home"},
+      {:setting, "設定", "/users/settings", "hero-cog-6-tooth"}
+    ]
   end
 end
