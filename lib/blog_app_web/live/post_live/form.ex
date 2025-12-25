@@ -7,11 +7,10 @@ defmodule BlogAppWeb.PostLive.Form do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <.header>
-        {@page_title}
-        <:subtitle>Use this form to manage post records in your database.</:subtitle>
-      </.header>
+    <Layouts.app page_title={@page_title} flash={@flash} current_scope={@current_scope}>
+      <:back>
+        <.link navigate={return_path(@current_scope, @return_to, @post)}>Back</.link>
+      </:back>
 
       <.form for={@form} id="post-form" phx-change="validate" phx-submit="save">
         <.input field={@form[:text]} type="text" label="Text" />

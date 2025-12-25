@@ -7,17 +7,18 @@ defmodule BlogAppWeb.PostLive.Show do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <:back>
+        <.link navigate={~p"/posts"}>Back</.link>
+      </:back>
+      <:actions>
+        <.button navigate={~p"/posts/#{@post}/edit?return_to=show"}>
+          <.icon name="hero-pencil-square" /> Edit
+        </.button>
+      </:actions>
+
       <.header>
         Post {@post.id}
         <:subtitle>This is a post record from your database.</:subtitle>
-        <:actions>
-          <.button navigate={~p"/posts"}>
-            <.icon name="hero-arrow-left" />
-          </.button>
-          <.button variant="primary" navigate={~p"/posts/#{@post}/edit?return_to=show"}>
-            <.icon name="hero-pencil-square" /> Edit post
-          </.button>
-        </:actions>
       </.header>
 
       <.list>

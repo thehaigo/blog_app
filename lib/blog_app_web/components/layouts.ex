@@ -33,8 +33,34 @@ defmodule BlogAppWeb.Layouts do
 
   slot :inner_block, required: true
 
+  # header
+  attr :page_title, :string, default: ""
+  attr :header, :boolean, default: true
+  slot :back, doc: "add back navigation within .link component"
+  slot :actions, doc: "add action navigation such as add, edit and etc... within .link component"
+
   def app(assigns) do
     ~H"""
+    <header class="navbar bg-primary text-white shadow-sm">
+      <div class="navbar-start">
+        <span :if={@back != []} class="normal-case text-md ml-1">
+          {render_slot(@back)}
+        </span>
+      </div>
+      <div class="navbar-center text-2xl">
+        <%= if @page_title == "" do %>
+          <h1>BlogApp</h1>
+        <% else %>
+          <h1>{@page_title}</h1>
+        <% end %>
+      </div>
+      <div class="navbar-end">
+        <span :if={@actions != []} class="normal-case text-xl mr-1">
+          {render_slot(@actions)}
+        </span>
+      </div>
+    </header>
+
     <main class="p-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl space-y-4">
         {render_slot(@inner_block)}
