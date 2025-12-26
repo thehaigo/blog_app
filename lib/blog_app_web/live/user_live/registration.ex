@@ -4,7 +4,7 @@ defmodule BlogAppWeb.UserLive.Registration do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
+    <Layouts.app use_bottom={false} flash={@flash} current_scope={@current_scope}>
       <div class="hero bg-base-200 h-[80vh]">
         <div class="hero-content text-center">
           <div class="max-w-md">

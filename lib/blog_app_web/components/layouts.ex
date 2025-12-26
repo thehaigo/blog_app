@@ -41,6 +41,7 @@ defmodule BlogAppWeb.Layouts do
 
   # bottom
   attr :name, :atom, default: :home
+  attr :use_bottom, :boolean, default: true
 
   def app(assigns) do
     ~H"""
@@ -69,7 +70,7 @@ defmodule BlogAppWeb.Layouts do
         {render_slot(@inner_block)}
       </div>
     </main>
-    <.bottom_tab name={@name} />
+    <.bottom_tab :if={@use_bottom} name={@name} />
     <.flash_group flash={@flash} />
     """
   end
