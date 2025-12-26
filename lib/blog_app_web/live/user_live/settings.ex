@@ -24,6 +24,42 @@ defmodule BlogAppWeb.UserLive.Settings do
       </.form>
 
       <div class="divider" />
+      <.link
+        phx-click="open"
+        class="btn btn-error text-white normal-case text-xl"
+      >
+        利用停止
+      </.link>
+
+      <dialog id="terminate" class="modal" open={@open}>
+        <div class="modal-box">
+          <h3 class="text-lg font-bold">BlogAppの利用停止</h3>
+          <p class="py-4">この操作は取り消せません</p>
+          <p>利用停止を行うと、すべてのデータはアクセスできなくなり、元に戻すことはできません。</p>
+          <br />
+
+          <form phx-change="change">
+            <label class="text-error" for="terminate">利用停止と入力してください</label>
+            <.input type="text" name="terminate" value={@terminate} />
+          </form>
+          <div class="modal-action">
+            <button
+              class="btn btn-error text-white"
+              phx-click="terminate"
+              disabled={!(@terminate == "利用停止")}
+            >
+              利用停止
+            </button>
+            <form method="dialog">
+              <!-- if there is a button in form, it will close the modal -->
+              <button phx-click="close" class="btn">キャンセル</button>
+            </form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button phx-click="close">close</button>
+        </form>
+      </dialog>
     </Layouts.app>
     """
   end
@@ -38,6 +74,8 @@ defmodule BlogAppWeb.UserLive.Settings do
       |> assign(:current_email, user.email)
       |> assign(:email_form, to_form(email_changeset))
       |> assign(:trigger_submit, false)
+      |> assign(:open, false)
+      |> assign(:terminate, "")
 
     {:ok, socket}
   end
@@ -66,6 +104,38 @@ defmodule BlogAppWeb.UserLive.Settings do
 
       changeset ->
         {:noreply, assign(socket, :email_form, to_form(changeset, action: :insert))}
+    end
+  end
+
+  def handle_event("open", _, socket), do: {:noreply, assign(socket, :open, true)}
+
+  def handle_event("close", _, socket) do
+    socket
+    |> assign(:open, false)
+    |> assign(:terminate, "")
+    |> then(&{:noreply, &1})
+  end
+
+  def handle_event("change", params, socket) do
+    socket
+    |> assign(:terminate, params["terminate"])
+    |> then(&{:noreply, &1})
+  end
+
+  def handle_event("terminate", _params, socket) do
+    case Accounts.terminate() do
+      :ok ->
+        socket
+        |> put_flash(:info, "BlogAppを利用停止しました")
+        |> redirect(to: ~p"/")
+        |> then(&{:noreply, &1})
+
+      _ ->
+        socket
+        |> put_flash(:error, "利用停止に失敗しました")
+        |> assign(:open, false)
+        |> assign(:terminate, "")
+        |> then(&{:noreply, &1})
     end
   end
 end

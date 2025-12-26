@@ -123,4 +123,17 @@ defmodule BlogApp.Accounts do
         :error
     end
   end
+
+  def terminate() do
+    {:ok, resp} = Req.post(Api.client(), url: "/terminate")
+
+    case resp.status do
+      200 ->
+        File.rm(BlogApp.config_dir() <> "/token")
+        :ok
+
+      _ ->
+        nil
+    end
+  end
 end
