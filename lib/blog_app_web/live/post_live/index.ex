@@ -21,14 +21,19 @@ defmodule BlogAppWeb.PostLive.Index do
         rows={@streams.posts}
         row_click={fn {_id, post} -> JS.navigate(~p"/posts/#{post}") end}
       >
-        <:col :let={{_id, post}} label="Text">{post.text}</:col>
+        <:col :let={{_id, post}} label="Text">
+          {post.text}
+          <%= for image <- post.images do %>
+            <img src={"http://localhost:4000/images/uploads/#{image}"} />
+          <% end %>
+        </:col>
         <:action :let={{_id, post}}>
           <div class="sr-only">
             <.link navigate={~p"/posts/#{post}"}>Show</.link>
           </div>
           <.link navigate={~p"/posts/#{post}/edit"}>Edit</.link>
         </:action>
-        <:action :let={{id, post}}>
+        <:action :let={{_id, post}}>
           <button onclick={"modal_#{post.id}.showModal()"}>Delete</button>
           <dialog id={"modal_#{post.id}"} class="modal">
             <div class="modal-box">

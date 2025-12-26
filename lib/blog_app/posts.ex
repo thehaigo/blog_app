@@ -191,5 +191,24 @@ defmodule BlogApp.Posts do
   def convert_post(params, scope) do
     Post.changeset(%Post{id: params["id"]}, params, scope)
     |> Ecto.Changeset.apply_changes()
+    |> Map.put(:images, params["images"])
+  end
+
+  def upload(post_id, path, filename, content_type) do
+    options =
+      [
+        url: "/upload/#{post_id}",
+        form_multipart: [file: {File.read!(path), filename: filename, content_type: content_type}]
+      ]
+
+    {:ok, resp} = Req.post(Api.client(), options)
+
+    case resp.status do
+      200 ->
+        {:ok, :created}
+
+      _ ->
+        {:error, :fail}
+    end
   end
 end

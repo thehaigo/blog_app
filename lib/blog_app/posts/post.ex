@@ -7,6 +7,7 @@ defmodule BlogApp.Posts.Post do
 
   schema "posts" do
     field :text, :string
+    field :images, {:array, :string}
     belongs_to :user, BlogApp.Accounts.User
 
     timestamps(type: :utc_datetime)
